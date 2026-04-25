@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estrategia IA - Consultoría Editorial</title>
+    
+    <!-- Tailwind CSS v4 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    
+    <!-- Fuentes de Google -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+
+    <!-- Configuración de Fuentes y Colores (Tailwind) -->
+    <style type="text/tailwindcss">
+        @theme {
+            --font-serif: "Playfair Display", serif;
+            --font-sans: "Inter", sans-serif;
+            --color-editorial-bg: #FDFCFB;
+            --color-editorial-secondary: #F7F3EF;
+            --color-editorial-accent: #7C6A50;
+            --color-editorial-text: #1A1A1A;
+        }
+        
+        body {
+            background-color: var(--color-editorial-bg);
+            color: var(--color-editorial-text);
+            font-family: var(--font-sans);
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <div id="root"></div>
+
+    <!-- React y Babel para JSX en el navegador -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Iconos Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script type="text/babel">
+        /**
+         * DOCUMENTACIÓN DEL PROYECTO (Consultoría Estratégica IA)
+         * 
+         * Este archivo es una versión "standalone" (autónoma). 
+         * Puedes subirlo a cualquier servidor web que soporte HTML estático.
+         * 
+         * MÉTRICAS DE DISEÑO:
+         * - Tipografía: Playfair Display (Elegancia) e Inter (Legibilidad).
+         * - Estilo: Editorial / Minimalista / Boutique.
+         * - Lógica: Diagnóstico de viabilidad impulsado por la IA de Google (Gemini).
+         */
+
+        const { useState, useEffect, useRef } = React;
+
+        // --- CONFIGURACIÓN DE LA API ---
+        // IMPORTANTE: Inserta tu API Key conseguida en aistudio.google.com aquí.
+        const GEMINI_API_KEY = "AIzaSyBp6YNCMDYmncniIBHKlGbh3RPctLKIhZs"; 
+
+        /**
+         * Función para llamar a Gemini AI desde el cliente.
+         */
+        async function getAIDiagnosis(problem) {
+            if (GEMINI_API_KEY === "TU_API_KEY_AQUI") {
+                return "Configuración requerida: Por favor, añade tu API KEY en el código del archivo HTML.";
+            }
+
+            const model = "gemini-1.5-flash"; // Usamos flash para velocidad
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_API_KEY}`;
+
+            const prompt = `
+                Eres un consultor experto en IA de la firma "Estrategia IA".
+                Diagnostica esta idea de negocio: "${problem}"
+                Genera una respuesta en español, cálida y profesional (máx 150 palabras).
+                Menciona metodologías ágiles (Design Sprint) y termina con un llamado a la acción.
+            `;
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }] }]
+                    })
+                });
+                const data = await response.json();
+                return data.candidates[0].content.parts[0].text;
+            } catch (error) {
+                console.error(error);
+                return "Error al conectar con la IA. Verifica tu API Key.";
+            }
+        }
+
+        function App() {
+            const [idea, setIdea] = useState("");
+            const [diagnosis, setDiagnosis] = useState(null);
+            const [isLoading, setIsLoading] = useState(false);
+
+            // Inicializar iconos de Lucide después de cada render
+            useEffect(() => {
+                lucide.createIcons();
+            });
+
+            const handleDiagnosis = async (e) => {
+                e.preventDefault();
+                if (!idea.trim()) return;
+                setIsLoading(true);
+                const result = await getAIDiagnosis(idea);
+                setDiagnosis(result);
+                setIsLoading(false);
+            };
+
+            return (
+                <div className="flex flex-col min-h-screen">
+                    {/* NAVEGACIÓN */}
+                    <nav className="px-6 md:px-12 py-8 flex justify-between items-center border-b border-stone-200 bg-white/50 backdrop-blur-sm sticky top-0 z-50">
+                        <div className="text-2xl font-serif italic tracking-tight font-bold">
+                            Estrategia <span className="text-editorial-accent">IA</span>
+                        </div>
+                        <div className="hidden md:flex gap-8 text-[10px] uppercase tracking-[0.2em] font-bold text-stone-500">
+                            <a href="#">Metodología</a>
+                            <a href="#">Servicios</a>
+                            <a href="#" className="text-editorial-text border-b border-editorial-text pb-1">Diagnóstico IA</a>
+                        </div>
+                    </nav>
+
+                    <main className="flex-grow">
+                        {/* HERO GRID */}
+                        <section className="grid lg:grid-cols-12 min-h-[calc(100vh-90px)]">
+                            {/* COLUMNA TEXTO */}
+                            <div className="lg:col-span-7 p-8 md:p-20 flex flex-col justify-center border-r border-stone-200">
+                                <div className="mb-8">
+                                    <span className="text-[10px] uppercase tracking-[0.3em] text-editorial-accent font-black px-4 py-1.5 border border-editorial-accent/30 rounded-full">
+                                        Validación Estratégica & IA
+                                    </span>
+                                </div>
+                                
+                                <h1 className="text-5xl md:text-8xl font-serif leading-tight mb-10 tracking-tight">
+                                    Invierta en <span className="italic">Certezas</span>,<br />
+                                    No en Suposiciones.
+                                </h1>
+                                
+                                <p className="text-xl text-stone-500 max-w-xl leading-relaxed mb-12">
+                                    Transformamos la incertidumbre de la IA en activos de negocio reales. 
+                                    Validamos su modelo antes de que gaste un solo euro.
+                                </p>
+
+                                <div className="grid sm:grid-cols-3 gap-10 border-t border-stone-100 pt-12">
+                                    <div className="space-y-2">
+                                        <div className="text-xs font-black uppercase tracking-widest text-stone-400">01. Descubrir</div>
+                                        <p className="text-sm text-stone-600">Modelado predictivo de mercado.</p>
+                                    </div>
+                                    <div className="space-y-2">
+                                        <div className="text-xs font-black uppercase tracking-widest text-stone-400">02. Validar</div>
+                                        <p className="text-sm text-stone-600">Sprints de diseño en 5 días.</p>
+                                    </div>
+                                    <div className="space-y-2">
+                                        <div className="text-xs font-black uppercase tracking-widest text-stone-400">03. Escalar</div>
+                                        <p className="text-sm text-stone-600">Implementación de MVP.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* COLUMNA FORMULARIO */}
+                            <div className="lg:col-span-5 bg-editorial-secondary p-8 md:p-20 flex flex-col justify-center">
+                                <div className="bg-white p-10 shadow-2xl rounded-sm border border-stone-100">
+                                    <h2 className="text-3xl font-serif italic mb-3">Diagnóstico Express</h2>
+                                    <p className="text-sm text-stone-500 mb-8 font-medium">Análisis preliminar de viabilidad impulsado por IA.</p>
+
+                                    {!diagnosis ? (
+                                        <form onSubmit={handleDiagnosis} className="space-y-6">
+                                            <div>
+                                                <label className="block text-[10px] uppercase font-black tracking-widest mb-3 text-stone-400">Su idea o desafío</label>
+                                                <textarea 
+                                                    required
+                                                    value={idea}
+                                                    onChange={(e) => setIdea(e.target.value)}
+                                                    className="w-full h-40 p-4 bg-stone-50 border border-stone-200 text-sm focus:outline-none focus:border-editorial-accent resize-none"
+                                                    placeholder="Ej: Automatizar mi logística con predicción de demanda..."
+                                                ></textarea>
+                                            </div>
+                                            <button 
+                                                disabled={isLoading}
+                                                className="w-full bg-editorial-text text-white py-5 font-black uppercase text-[10px] tracking-widest hover:bg-stone-800 disabled:opacity-50"
+                                            >
+                                                {isLoading ? "Analizando..." : "Obtener Diagnóstico Gratis"}
+                                            </button>
+                                        </form>
+                                    ) : (
+                                        <div className="space-y-6">
+                                            <div className="p-6 bg-stone-50 border border-stone-100 italic font-serif text-stone-700 leading-relaxed">
+                                                "{diagnosis}"
+                                            </div>
+                                            <button 
+                                                onClick={() => {setDiagnosis(null); setIdea("");}}
+                                                className="w-full text-[10px] font-black uppercase tracking-widest text-editorial-accent"
+                                            >
+                                                Volver a preguntar
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        </section>
+                    </main>
+
+                    <footer className="bg-editorial-text text-stone-500 py-12 px-8 text-center border-t border-stone-800">
+                        <div className="text-[9px] uppercase tracking-[0.4em]">
+                            © 2026 ESTRATEGIA IA CONSULTING. DISEÑO EDITORIAL.
+                        </div>
+                    </footer>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
